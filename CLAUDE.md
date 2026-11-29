@@ -20,7 +20,7 @@ _Things that can only be checked later (a future data republish, a canary, a ret
 A public jail roster monitor for Whatcom County, WA (Bellingham). Polls the Sheriff's Office roster JSON API every 30 minutes, tracks bookings and releases, and displays them on a public website.
 
 ## URLs
-- **Live site:** (not deployed yet — will be https://theonlytacocat.github.io/whatcom-jail-monitor/ once GitHub Pages is enabled)
+- **Live site:** https://whatcom.wajaildata.org (custom domain added 2026-11-28; the old github.io URL redirects here)
 - **GitHub repo:** https://github.com/recordwatch/whatcom-jail-monitor
 - **Source data:** Whatcom County Sheriff — https://apps1.whatcomcounty.us/jaildata/api/roster.jsp (the JSON feed behind https://www.whatcomcounty.us/250/Jail-Roster-Search → apps1.whatcomcounty.us/jaildata/roster.html)
 
