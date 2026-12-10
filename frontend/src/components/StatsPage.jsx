@@ -1,6 +1,4 @@
 import { useState, useEffect, useMemo } from 'react'
-import { Link } from 'react-router-dom'
-import Header from './Header'
 import HBarList from './HBarList'
 import { computeStats } from '../statsUtils'
 
@@ -16,39 +14,32 @@ function fmtDays(n) {
   return `${n.toFixed(1)}d`
 }
 
+// Summary numbers in the ledger card, as on Mason's stats page.
+function Ledger({ children }) {
+  return <div className="ledger-card"><table className="ledger"><tbody>{children}</tbody></table></div>
+}
+
+function LedgerRow({ num, label, sub, gold }) {
+  return (
+    <tr>
+      <th scope="row">{label}{sub && <span>{sub}</span>}</th>
+      <td className={gold ? 'serif gold' : 'serif'}>{num}</td>
+    </tr>
+  )
+}
+
 function SummaryTab({ stats }) {
   const t = stats.totals
   return (
     <>
-    <div className="stats-grid">
-      <div className="stat-card">
-        <div className="stat-card-num">{t.totalBookings}</div>
-        <div className="stat-card-label">Total Bookings</div>
-      </div>
-      <div className="stat-card">
-        <div className="stat-card-num">{t.inCustody}</div>
-        <div className="stat-card-label">In Custody</div>
-      </div>
-      <div className="stat-card">
-        <div className="stat-card-num">{t.released}</div>
-        <div className="stat-card-label">Releases Tracked</div>
-      </div>
-      <div className="stat-card">
-        <div className="stat-card-num">{fmtDays(t.avgStayDays)}</div>
-        <div className="stat-card-label">Avg Stay (approx.)</div>
-        <div className="stat-card-sub">median {fmtDays(t.medianStayDays)} · n={t.stayCount}</div>
-      </div>
-      <div className="stat-card">
-        <div className="stat-card-num">{t.avgCharges?.toFixed(1) ?? '—'}</div>
-        <div className="stat-card-label">Avg Charges / Booking</div>
-        <div className="stat-card-sub">median {t.medianCharges ?? '—'}, max {t.maxCharges}</div>
-      </div>
-      <div className="stat-card">
-        <div className="stat-card-num">{t.pctReleasedWithBail.toFixed(1)}%</div>
-        <div className="stat-card-label">Released w/ Bail Set</div>
-        <div className="stat-card-sub">{t.releasedWithBailCount} of {t.released}</div>
-      </div>
-    </div>
+    <Ledger>
+      <LedgerRow num={t.totalBookings} label="Total Bookings" />
+      <LedgerRow num={t.inCustody} label="In Custody" gold />
+      <LedgerRow num={t.released} label="Releases Tracked" />
+      <LedgerRow num={fmtDays(t.avgStayDays)} label="Avg Stay (approx.)" sub={`median ${fmtDays(t.medianStayDays)} · n=${t.stayCount}`} />
+      <LedgerRow num={t.avgCharges?.toFixed(1) ?? '—'} label="Avg Charges / Booking" sub={`median ${t.medianCharges ?? '—'}, max ${t.maxCharges}`} />
+      <LedgerRow num={`${t.pctReleasedWithBail.toFixed(1)}%`} label="Released w/ Bail Set" sub={`${t.releasedWithBailCount} of ${t.released}`} />
+    </Ledger>
     <StayCaveats />
     </>
   )
@@ -56,7 +47,7 @@ function SummaryTab({ stats }) {
 
 function StayCaveats() {
   return (
-    <div className="section-note">
+    <div className="stats-card-note">
       Stays run from the county's booking time to when our scraper noticed the person was gone; the county
       doesn't publish release times, so every stay is approximate. Before Oct 9, 2026 the scraper ran only every
       few hours, so short stays (under about 6 hours) are mostly missing and averages skew long. Only people
@@ -69,8 +60,8 @@ function StayCaveats() {
 function TrendsTab({ stats }) {
   return (
     <div>
-      <div className="section-title">Bookings by Day of Week</div>
-      <div className="section-note">By actual booking timestamp, not when our scraper first saw the entry.</div>
+      <div className="stats-section-title">Bookings by Day of Week</div>
+      <div className="stats-card-note">By actual booking timestamp, not when our scraper first saw the entry.</div>
       <HBarList items={stats.trends.byWeekday} />
     </div>
   )
@@ -80,16 +71,16 @@ function CrimeTypesTab({ stats }) {
   const { categories, severities, topOffenses } = stats.crimeTypes
   return (
     <div>
-      <div className="section-title">Crime Categories</div>
-      <div className="section-note">Broad category per booking (deduped) — one booking can appear in multiple categories.</div>
+      <div className="stats-section-title">Crime Categories</div>
+      <div className="stats-card-note">Broad category per booking (deduped) — one booking can appear in multiple categories.</div>
       <HBarList items={categories} />
 
-      <div className="section-title">Charge Severity</div>
-      <div className="section-note">Best-effort classification per individual charge instance, inferred from charge text (WA statute tiers). Not authoritative.</div>
+      <div className="stats-section-title">Charge Severity</div>
+      <div className="stats-card-note">Best-effort classification per individual charge instance, inferred from charge text (WA statute tiers). Not authoritative.</div>
       <HBarList items={severities} />
 
-      <div className="section-title">Most Common Charges</div>
-      <div className="section-note">Raw charge text as booked (Whatcom's feed doesn't normalize charge names).</div>
+      <div className="stats-section-title">Most Common Charges</div>
+      <div className="stats-card-note">Raw charge text as booked (Whatcom's feed doesn't normalize charge names).</div>
       <HBarList items={topOffenses} />
     </div>
   )
@@ -99,14 +90,14 @@ function BailTab({ stats }) {
   const b = stats.bail
   return (
     <div>
-      <div className="stats-grid">
-        <div className="stat-card"><div className="stat-card-num">{fmtMoney(b.median)}</div><div className="stat-card-label">Median Bail</div></div>
-        <div className="stat-card"><div className="stat-card-num">{fmtMoney(Math.round(b.mean || 0))}</div><div className="stat-card-label">Mean Bail</div></div>
-        <div className="stat-card"><div className="stat-card-num">{fmtMoney(b.max)}</div><div className="stat-card-label">Max Bail</div></div>
-        <div className="stat-card"><div className="stat-card-num">{b.n}</div><div className="stat-card-label">Bonds w/ Bail Set</div></div>
-      </div>
-      <div className="section-title">Median Bail by Charge Category</div>
-      <div className="section-note">Bail parsed from the appearance-bond amount (cash alternative excluded). Charges sharing one bond count once, and bail on charges with a disposition is left out, matching the county's roster page.</div>
+      <Ledger>
+        <LedgerRow num={fmtMoney(b.median)} label="Median Bail" />
+        <LedgerRow num={fmtMoney(Math.round(b.mean || 0))} label="Mean Bail" />
+        <LedgerRow num={fmtMoney(b.max)} label="Max Bail" />
+        <LedgerRow num={b.n} label="Bonds w/ Bail Set" />
+      </Ledger>
+      <div className="stats-section-title">Median Bail by Charge Category</div>
+      <div className="stats-card-note">Bail parsed from the appearance-bond amount (cash alternative excluded). Charges sharing one bond count once, and bail on charges with a disposition is left out, matching the county's roster page.</div>
       <table className="stats-table">
         <thead><tr><th>Category</th><th>Median</th><th>Mean</th><th>n</th></tr></thead>
         <tbody>
@@ -127,7 +118,7 @@ function BailTab({ stats }) {
 function AgenciesTab({ stats }) {
   return (
     <div>
-      <div className="section-note">Charge count per arresting agency — one arrest can carry multiple charges.</div>
+      <div className="stats-card-note">Charge count per arresting agency — one arrest can carry multiple charges.</div>
       <HBarList items={stats.agencies.map(a => ({ name: a.agency, count: a.chargeCount }))} />
       {stats.agencies.map(a => (
         <div className="agency-block" key={a.agency}>
@@ -145,7 +136,7 @@ function AgenciesTab({ stats }) {
 function DetentionTab({ stats }) {
   return (
     <div>
-      <div className="section-note">Released bookings only, ≥2 data points per category. Sorted by average days. Approximate: see the caveats below.</div>
+      <div className="stats-card-note">Released bookings only, ≥2 data points per category. Sorted by average days. Approximate: see the caveats below.</div>
       <table className="stats-table">
         <thead><tr><th>Category</th><th>Avg Days</th><th>Median Days</th><th>n</th></tr></thead>
         <tbody>
@@ -169,11 +160,11 @@ function RecidivismTab({ stats }) {
   const r = stats.recidivism
   return (
     <div>
-      <div className="stats-grid">
-        <div className="stat-card"><div className="stat-card-num">{r.repeatRate.toFixed(1)}%</div><div className="stat-card-label">Repeat Rate</div></div>
-        <div className="stat-card"><div className="stat-card-num">{r.repeatCount}</div><div className="stat-card-label">Repeat Individuals</div></div>
-        <div className="stat-card"><div className="stat-card-num">{r.distinctCount}</div><div className="stat-card-label">Unique Individuals Tracked</div></div>
-      </div>
+      <Ledger>
+        <LedgerRow num={`${r.repeatRate.toFixed(1)}%`} label="Repeat Rate" />
+        <LedgerRow num={r.repeatCount} label="Repeat Individuals" />
+        <LedgerRow num={r.distinctCount} label="Unique Individuals Tracked" />
+      </Ledger>
     </div>
   )
 }
@@ -189,18 +180,15 @@ export default function StatsPage() {
   const stats = useMemo(() => (log ? computeStats(log) : null), [log])
 
   return (
-    <div className="app">
-      <Header />
-      <div className="controls">
-        <Link to="/" className="back-link">← Main Page</Link>
-      </div>
+    <div className="stats-page">
+      <section className="lede" aria-label="Statistics"><p className="serif">Statistics</p></section>
       {!stats ? (
         <div className="loading">Crunching numbers...</div>
       ) : (
         <>
-          <div className="stats-tabs">
+          <div className="deep-tabs stats-tabs" role="group" aria-label="Statistics sections">
             {TABS.map(t => (
-              <button key={t} className={tab === t ? 'active' : ''} onClick={() => setTab(t)}>{t}</button>
+              <button key={t} className={tab === t ? 'active' : ''} aria-pressed={tab === t} onClick={() => setTab(t)}>{t}</button>
             ))}
           </div>
           <div className="stats-panel">
