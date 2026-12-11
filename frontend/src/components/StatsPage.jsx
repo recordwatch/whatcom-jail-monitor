@@ -31,7 +31,6 @@ function LedgerRow({ num, label, sub, gold }) {
 function SummaryTab({ stats }) {
   const t = stats.totals
   return (
-    <>
     <Ledger>
       <LedgerRow num={t.totalBookings} label="Total Bookings" />
       <LedgerRow num={t.inCustody} label="In Custody" gold />
@@ -40,20 +39,6 @@ function SummaryTab({ stats }) {
       <LedgerRow num={t.avgCharges?.toFixed(1) ?? '—'} label="Avg Charges / Booking" sub={`median ${t.medianCharges ?? '—'}, max ${t.maxCharges}`} />
       <LedgerRow num={`${t.pctReleasedWithBail.toFixed(1)}%`} label="Released w/ Bail Set" sub={`${t.releasedWithBailCount} of ${t.released}`} />
     </Ledger>
-    <StayCaveats />
-    </>
-  )
-}
-
-function StayCaveats() {
-  return (
-    <div className="stats-card-note">
-      Stays run from the county's booking time to when our scraper noticed the person was gone; the county
-      doesn't publish release times, so every stay is approximate. Before Oct 9, 2026 the scraper ran only every
-      few hours, so short stays (under about 6 hours) are mostly missing and averages skew long. Only people
-      already released are counted, so current long holds aren't included. "In custody" includes electronic
-      home detention, work release, and work crew bookings.
-    </div>
   )
 }
 
@@ -136,7 +121,7 @@ function AgenciesTab({ stats }) {
 function DetentionTab({ stats }) {
   return (
     <div>
-      <div className="stats-card-note">Released bookings only, ≥2 data points per category. Sorted by average days. Approximate: see the caveats below.</div>
+      <div className="stats-card-note">Released bookings only, ≥2 data points per category. Sorted by average days.</div>
       <table className="stats-table">
         <thead><tr><th>Category</th><th>Avg Days</th><th>Median Days</th><th>n</th></tr></thead>
         <tbody>
@@ -151,7 +136,6 @@ function DetentionTab({ stats }) {
         </tbody>
       </table>
       {stats.detention.length === 0 && <div className="empty">Not enough released bookings yet to break this down by category.</div>}
-      <StayCaveats />
     </div>
   )
 }
