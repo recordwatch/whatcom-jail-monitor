@@ -25,7 +25,7 @@ A public jail roster monitor for Whatcom County, WA (Bellingham). Polls the Sher
 - **Source data:** Whatcom County Sheriff — https://apps1.whatcomcounty.us/jaildata/api/roster.jsp (the JSON feed behind https://www.whatcomcounty.us/250/Jail-Roster-Search → apps1.whatcomcounty.us/jaildata/roster.html)
 
 ## Architecture
-- **Scraper:** `scrape.js` — standalone Node.js script, runs via GitHub Actions cron every 30 min
+- **Scraper:** `scrape.js` — standalone Node.js script, run by GitHub Actions through `workflow_dispatch`, triggered by cron-job.org every 30 minutes (:07 and :37); the workflow has no GitHub `schedule:`
 - **Frontend:** React + Vite, served as static files on GitHub Pages (`gh-pages` branch)
 - **Data storage:** JSON files committed to git in `data/` — no server, no database
 - **Hosting cost:** $0
@@ -71,10 +71,10 @@ A public jail roster monitor for Whatcom County, WA (Bellingham). Polls the Sher
 - **Pierce County Jail Roster** — https://theonlytacocat.github.io/pierce-jail-roster/
 - **Thurston County Jail Roster** — https://theonlytacocat.github.io/thurston-jail-roster/
 - **Mason County Jail Roster** — https://alexasroster.com (also serves the wajaildata.org hub page)
-- **Washington Jail Data hub** — https://wajaildata.org — landing page linking all county monitors; served from `mason-jail-roster/server.js` around the `.nav-section` block. Add a `<a class="nav-btn">` entry there once this site is live.
+- **Washington Jail Data hub** — https://wajaildata.org — landing page linking all county monitors; links to this site from `mason-jail-roster/hub-map.js`.
 
-## Setup steps still needed
-1. `git remote add origin git@github.com:recordwatch/whatcom-jail-monitor.git` and push (repo already exists, empty)
-2. Enable GitHub Pages (Settings → Pages → deploy from `gh-pages` branch), same as the other repos
-3. Trigger the `scrape.yml` workflow once manually (workflow_dispatch) to confirm it runs end-to-end
-4. Add the Whatcom link to `mason-jail-roster/server.js`'s `.nav-section` (wajaildata.org hub)
+## Setup steps
+All done. The repo is pushed, the site is live at whatcom.wajaildata.org,
+the scraper runs every 30 minutes from cron-job.org (measured 2026-12-21: the
+last 100 runs were all `workflow_dispatch`, 30 minutes apart), and the
+wajaildata.org hub links to it from `mason-jail-roster/hub-map.js`.
