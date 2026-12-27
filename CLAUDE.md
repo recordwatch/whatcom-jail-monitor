@@ -14,7 +14,13 @@ Hard constraints for build prompts: no DELETE / DROP / TRUNCATE / UPDATE on stor
 ## Pending verification
 _Things that can only be checked later (a future data republish, a canary, a retry that hasn't fired yet). Remove an item once it is verified, noting the date and result._
 
-- (none open)
+1. **Renew the cron-job.org token before Jan 7, 2027** (added 2026-12-27). The
+   job uses its own fine-grained token, **"whatcom-jail--monitor"**, which
+   expires **Jan 7, 2027** (matched by name in GitHub's token list on
+   2026-12-27; not yet confirmed from a run). This workflow has no GitHub
+   `schedule:`, so when the token expires the scraper stops entirely. Make a
+   new token (Actions: read & write on this repo), put it in the job's
+   `Authorization` header, then remove this item, noting the new expiry date.
 
 ## What it is
 A public jail roster monitor for Whatcom County, WA (Bellingham). Polls the Sheriff's Office roster JSON API every 30 minutes, tracks bookings and releases, and displays them on a public website.
@@ -78,3 +84,7 @@ All done. The repo is pushed, the site is live at whatcom.wajaildata.org,
 the scraper runs every 30 minutes from cron-job.org (measured 2026-12-21: the
 last 100 runs were all `workflow_dispatch`, 30 minutes apart), and the
 wajaildata.org hub links to it from `mason-jail-roster/hub-map.js`.
+
+The cron-job.org job authenticates with its own fine-grained GitHub token
+(see Pending verification for its expiry). Each county's job has its own
+token, not one shared token. To see which token a job sends, open its latest attempt's DETAILS in cron-job.org: GitHub's reply header `github-authentication-token-expiration` is that token's expiry date.
