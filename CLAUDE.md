@@ -69,8 +69,9 @@ A public jail roster monitor for Whatcom County, WA (Bellingham). Polls the Sher
 - All stored times (ours and the county's) are Pacific wall-clock time with no UTC offset, so they're ambiguous for the repeated hour when clocks fall back each November (1:00-1:59 AM happens twice). Known effect, left as is: on 11/01/2026 one booking first seen at 1:07 AM PST is listed after one seen at 1:37 AM PDT, and a stay that crosses the change can be off by an hour. Fixing it means storing an offset on every time, a format change across all records
 
 ## Color scheme
-- Violet/storm theme (distinct from Kitsap's blue, Pierce's green, Thurston's amber/bronze)
-- Background: #15131F, primary accent: #7A5FC7, secondary accent: #8F6FE0, highlight: #B89AE8
+- Gray look since 2026-12-29, shared with wajaildata.org: palette in `frontend/src/theme.css` (copied from `mason-jail-roster` `GRAY_COLORS`), Barlow Condensed headings, Lato body, Cardo italic names, charcoal top bar with the double line kept under the header
+- Light only: dark mode and its toggle were removed 2026-12-29 (user's call). The page is a cream `#F2EFE6`, name cards a lighter `#FBF9F4`; the handoff's "no cream" line was dropped by the user
+- Red, yellow and green are only for data, never decoration; no blue
 
 ## Related projects
 - **Kitsap Jail Roster** — https://theonlytacocat.github.io/ksco-scraper/
