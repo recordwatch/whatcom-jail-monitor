@@ -2,7 +2,7 @@
 
 ## Standing rules for every Claude Code session
 1. Always paste the full, real diff. Never a summary.
-2. Never commit until the user replies "commit".
+2. Never commit until the user replies "commit", with one exception (added 2026-12-30 by the user): look and feel / theme changes to just the page, with no data change. For those, commit and push on your own, paste the full diff and a brief summary in the reply, and open a draft PR. Anything that touches data, scrapers, parsers or stored files still waits for "commit".
 3. Any field claiming a county value (release time, release reason, status) must be backed by a value that actually parses. Otherwise label it `detected` or `unverified`.
 4. Test edge cases and list them: blank, unparseable, small populations, reappearance, rebuild/error pages.
 5. Flag anything uncertain instead of deciding silently.
